@@ -24,6 +24,11 @@ type Q = {
   publicUrl: string;
 };
 type Biz = { bizName: string; bizContact: string; terms: string; validDays: number; laborRate: number; followDays: number };
+// An emptied number box is kept as NaN so it shows blank while typing; clean() turns it into 0.
+const num = (v: string) => (v === "" ? NaN : Number(v));
+const show = (n: number) => (Number.isNaN(n) ? "" : n);
+const clean = (items: Item[]): Item[] => items.map((i) => ({ ...i, qty: i.qty || 0, price: i.price || 0 }));
+
 type Editable = Pick<Q, "customerName" | "customerContact" | "address" | "description" | "scope" | "notes" | "items" | "taxPct">;
 
 // Minimal typing for the browser's speech recognition (Chrome, Edge, Safari).
@@ -52,7 +57,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
 
   const flush = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
-    const body = pending.current;
+    const body = pending.current.items ? { ...pending.current, items: clean(pending.current.items) } : pending.current;
     if (!Object.keys(body).length) return true;
     pending.current = {};
     setSave("saving");
@@ -189,7 +194,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
       return;
     }
     await flush();
-    const blob = await quotePdf({ ...q, ...biz });
+    const blob = await quotePdf({ ...q, ...biz, items: clean(q.items) });
     downloadBlob(blob, pdfName(q.number, q.customerName));
     setActMsg({ text: q.status === "draft" ? "PDF downloaded. Press “Mark as sent” once you've sent it, so we can remind you to follow up." : "PDF downloaded." });
   }
@@ -311,12 +316,12 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
                       </select>
                     </td>
                     <td style={{ width: 76 }}>
-                      <input aria-label="Quantity" type="number" step="any" min={0} value={it.qty} onChange={(e) => setItem(i, { qty: Number(e.target.value) || 0 })} style={{ padding: "6px 8px", textAlign: "end" }} />
+                      <input aria-label="Quantity" type="number" step="any" min={0} value={show(it.qty)} onChange={(e) => setItem(i, { qty: num(e.target.value) })} style={{ padding: "6px 8px", textAlign: "end" }} />
                     </td>
                     <td style={{ width: 104 }}>
-                      <input aria-label="Unit price" type="number" step="any" value={it.price} onChange={(e) => setItem(i, { price: Number(e.target.value) || 0 })} style={{ padding: "6px 8px", textAlign: "end" }} />
+                      <input aria-label="Unit price" type="number" step="any" value={show(it.price)} onChange={(e) => setItem(i, { price: num(e.target.value) })} style={{ padding: "6px 8px", textAlign: "end" }} />
                     </td>
-                    <td style={{ textAlign: "end", whiteSpace: "nowrap" }}>{money(it.qty * it.price, cur)}</td>
+                    <td style={{ textAlign: "end", whiteSpace: "nowrap" }}>{money((it.qty || 0) * (it.price || 0), cur)}</td>
                     <td>
                       <button type="button" aria-label={`Remove ${it.desc || "line"}`} onClick={() => update({ items: q.items.filter((_, j) => j !== i) })} style={{ border: 0, background: "none", color: "var(--muted)", minHeight: 36 }}>
                         ✕
