@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <h1 style={{ fontSize: 34 }}>Billing</h1>
       {status === "success" && !subbed && (
         <p className="ok" role="status">
-          Payment received — your subscription will show here in a few seconds. Refresh if it doesn&apos;t.
+          Payment received. Your subscription should show here within a few seconds; refresh the page if it doesn&apos;t.
         </p>
       )}
       {status === "cancelled" && <p className="note">Checkout cancelled. Nothing was charged.</p>}
@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         {subbed ? (
           <>
             <h2>
-              {user.subStatus === "trialing" ? "Subscribed — still in your free trial" : user.subStatus === "past_due" ? "Payment failed" : "You're subscribed"}
+              {user.subStatus === "trialing" ? "Subscribed (your free trial is still running)" : user.subStatus === "past_due" ? "Payment failed" : "You're subscribed"}
             </h2>
             <p style={{ margin: 0 }}>
               Plan: {PRICE_LABEL}.{" "}
@@ -41,12 +41,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <>
             <h2>{left > 0 ? `${left} day${left === 1 ? "" : "s"} left in your free trial` : "Your free trial has ended"}</h2>
             <p style={{ margin: 0 }}>
-              Keep unlimited quotes, AI drafting and follow-up reminders for {PRICE_LABEL}. Cancel any time.
-              {left > 2 && " Subscribing now won't cut your trial short — you're charged when it ends."}
+              TradeQuote is {PRICE_LABEL} with no limit on quotes. You can cancel any time.
+              {left > 2 && " If you subscribe now, the first charge waits until your trial ends."}
             </p>
             <form action="/api/billing/checkout" method="post" className="btns">
               <button className="go" type="submit" style={{ fontSize: 17, minHeight: 52 }}>
-                Subscribe — {PRICE_LABEL}
+                Subscribe for {PRICE_LABEL}
               </button>
             </form>
             <p className="note">Secure checkout by Stripe.</p>

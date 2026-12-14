@@ -11,7 +11,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
   const q = await ownQuote(user.id, id);
   if (!q || !q.sentAt) return bad("Quote not found", 404);
   const t = totals(q.items as Item[], q.taxPct);
-  const fallback = `Hi ${q.customerName.split(" ")[0] || "there"}, just checking you got the quote I sent on ${fmtDate(q.sentAt)} for ${money(t.total, q.currency)}. Happy to answer any questions or adjust anything. Let me know if you'd like to get it booked in. — ${user.bizName}`;
+  const fallback = `Hi ${q.customerName.split(" ")[0] || "there"}, just checking you got the quote I sent on ${fmtDate(q.sentAt)} for ${money(t.total, q.currency)}. Happy to answer any questions or adjust anything. Let me know if you'd like to get it booked in.${user.bizName ? ` Thanks, ${user.bizName}` : ""}`;
   if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ text: fallback, fallback: true });
   try {
     await chargeAi(user);

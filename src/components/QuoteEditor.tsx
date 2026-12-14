@@ -196,7 +196,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
     await flush();
     const blob = await quotePdf({ ...q, ...biz, items: clean(q.items) });
     downloadBlob(blob, pdfName(q.number, q.customerName));
-    setActMsg({ text: q.status === "draft" ? "PDF downloaded. Press “Mark as sent” once you've sent it, so we can remind you to follow up." : "PDF downloaded." });
+    setActMsg({ text: q.status === "draft" ? "PDF downloaded. Once you've sent it, press Mark as sent so the app knows when to remind you." : "PDF downloaded." });
   }
 
   const status =

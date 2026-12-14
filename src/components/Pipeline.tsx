@@ -122,7 +122,7 @@ export default function Pipeline({ rows }: { rows: Row[] }) {
       )}
       {list.length === 0 ? (
         <div className="empty card">
-          {rows.length ? "Nothing here." : "No quotes yet. Press “New quote” to write your first one — it takes about a minute."}
+          {rows.length ? "Nothing here." : "No quotes yet. Press New quote to write your first one."}
         </div>
       ) : (
         <div style={{ display: "grid", gap: 10 }}>

@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "TradeQuote — quotes in a minute, follow-ups on autopilot", template: "%s · TradeQuote" },
+  title: { default: "TradeQuote: job quotes for tradespeople", template: "%s · TradeQuote" },
   description:
-    "For plumbers, electricians and handymen: describe the job, get an itemised quote, send a link, and never forget a follow-up.",
+    "Quoting app for plumbers, electricians and handymen. Describe the job and get a priced quote your customer can accept from their phone.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

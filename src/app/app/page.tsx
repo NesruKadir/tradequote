@@ -38,7 +38,7 @@ export default async function Dashboard() {
   const stats = [
     [money(open.reduce((s, r) => s + r.totalN, 0), user.currency), `waiting on ${open.length} quote${open.length === 1 ? "" : "s"}`, false],
     [String(dueNow.length), "need a follow-up", dueNow.length > 0],
-    [closed ? `${Math.round((won / closed) * 100)}%` : "–", "win rate", false],
+    [closed ? `${Math.round((won / closed) * 100)}%` : "n/a", "win rate", false],
   ] as const;
 
   return (

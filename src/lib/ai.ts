@@ -46,7 +46,7 @@ How to price:
 How to write:
 - scope: 2-4 plain sentences addressed to the customer describing what will be done.
 - notes: short lines separated by newlines covering assumptions and exclusions (access, hidden damage, permits, what's not included).
-- Plain words a homeowner understands. No markdown.
+- Plain words a homeowner understands, written the way the tradesperson would say it. No markdown, no dashes, no sales language ("seamless", "top-quality", "peace of mind").
 - If the description is not a trades job, return an empty items list and explain in notes what information is needed.`;
 
 export async function draftQuote(
@@ -91,7 +91,7 @@ export async function draftFollowUp(args: {
     fallbacks: "default",
     output_config: { effort: "low" },
     system:
-      "You write short follow-up text messages (SMS) from a tradesperson to a customer about a quote they haven't replied to. Under 60 words. Sound like a real person, warm and direct, not a salesman. No emojis, no subject line, plain text only. Output only the message.",
+      "You write short follow-up text messages (SMS) from a tradesperson to a customer about a quote they haven't replied to. Under 60 words, two or three sentences. Write it the way a busy tradesperson texts: friendly and direct. Don't open with \"I hope this message finds you well\" or similar, don't use dashes or emojis, and don't sell. Plain text only. Output only the message.",
     messages: [
       {
         role: "user",

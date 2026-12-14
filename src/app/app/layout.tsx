@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span>
               {left > 0
                 ? `Free trial: ${left} day${left === 1 ? "" : "s"} left.`
-                : "Your free trial has ended. Subscribe to keep quoting — your quotes are safe."}
+                : "Your free trial has ended. Your quotes are still saved; subscribe to open them again."}
             </span>
             <Link href="/app/billing" className="btn pri" style={{ minHeight: 36, fontSize: 14 }}>
               Subscribe
