@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
 
   return (
     <>
-      <header style={{ background: "var(--sky)", color: "var(--skyink)" }}>
+      <header style={{ background: "var(--bar)", color: "var(--ink)", borderBottom: "3px solid var(--or)" }}>
         <div className="wrap" style={{ padding: "22px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "end" }}>
           <div>
             <h1 style={{ fontSize: 32 }}>{b.bizName || "Quote"}</h1>

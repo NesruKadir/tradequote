@@ -127,7 +127,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
 
   async function draft() {
     if (q.description.trim().length < 5) {
-      setDraftState({ msg: "Write a line or two about the job first.", err: true });
+      setDraftState({ msg: "Say what the job is first.", err: true });
       return;
     }
     if (q.items.length && !confirmReplace) {
@@ -135,13 +135,13 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
       return;
     }
     setConfirmReplace(false);
-    setDraftState({ busy: true, msg: "Working out labour and materials…" });
+    setDraftState({ busy: true, msg: "Pricing it…" });
     try {
       const r = await fetch("/api/ai/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ description: q.description }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Couldn't draft this one.");
       update({ scope: j.scope, notes: j.notes, items: j.items });
-      setDraftState({ msg: "Draft ready. Check prices against your suppliers before sending." });
+      setDraftState({ msg: "Done. Check the prices before you send." });
     } catch (e) {
       setDraftState({ msg: (e as Error).message, err: true });
     }
@@ -184,7 +184,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
     if (!(await markSent())) return;
     await copy(
       `Hi ${q.customerName.split(" ")[0]}, here's your quote from ${biz.bizName || "us"}: ${q.publicUrl}`,
-      `Message with the link copied. Paste it into a text or email to ${q.customerName}. We'll remind you to follow up on ${fmtDate(addDays(new Date(), biz.followDays))}.`,
+      `Link copied. Paste it in a text to ${q.customerName.split(" ")[0]}.`,
     );
   }
 
@@ -196,7 +196,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
     await flush();
     const blob = await quotePdf({ ...q, ...biz, items: clean(q.items) });
     downloadBlob(blob, pdfName(q.number, q.customerName));
-    setActMsg({ text: q.status === "draft" ? "PDF downloaded. Once you've sent it, press Mark as sent so the app knows when to remind you." : "PDF downloaded." });
+    setActMsg({ text: q.status === "draft" ? "PDF saved. Press Mark as sent after you send it." : "PDF downloaded." });
   }
 
   const status =
@@ -231,7 +231,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
         <input id="cAddr" value={q.address} onChange={(e) => update({ address: e.target.value })} autoComplete="off" />
 
         <h2 style={{ marginTop: 24 }}>The job</h2>
-        <label htmlFor="desc">Describe it like you would on the phone</label>
+        <label htmlFor="desc">What's the job?</label>
         <div style={{ position: "relative" }}>
           <textarea
             id="desc"
@@ -269,8 +269,8 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
       </section>
 
       <section>
-        <div className="card" style={{ boxShadow: "0 6px 24px rgb(16 34 58 / .08)" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, borderBottom: "3px solid var(--sky)", paddingBottom: 12, marginBottom: 12 }}>
+        <div className="card" style={{ boxShadow: "0 10px 30px rgb(0 0 0 / .35)" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, borderBottom: "3px solid var(--blue)", paddingBottom: 12, marginBottom: 12 }}>
             <div>
               <h3 style={{ fontSize: 22 }}>{biz.bizName || <Link href="/app/settings">Add your business name</Link>}</h3>
               <div className="note" style={{ margin: 0 }}>
@@ -361,7 +361,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
           </div>
           <label htmlFor="notes">Notes and assumptions</label>
           <textarea id="notes" value={q.notes} onChange={(e) => update({ notes: e.target.value })} style={{ minHeight: 80 }} />
-          <p className="note">Your standard terms are added at the bottom automatically.</p>
+          <p className="note">Your terms go at the bottom.</p>
         </div>
 
         <div className="btns">
@@ -372,7 +372,7 @@ export default function QuoteEditor({ quote, biz }: { quote: Q; biz: Biz }) {
             Download PDF
           </button>
           {q.status === "draft" && (
-            <button type="button" onClick={async () => (await markSent()) && setActMsg({ text: `Marked as sent. We'll remind you to follow up on ${fmtDate(addDays(new Date(), biz.followDays))}.` })}>
+            <button type="button" onClick={async () => (await markSent()) && setActMsg({ text: "Marked as sent." })}>
               Mark as sent
             </button>
           )}

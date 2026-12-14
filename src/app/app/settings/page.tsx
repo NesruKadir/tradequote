@@ -11,8 +11,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
       <h1 style={{ fontSize: 34 }}>{welcome ? "Welcome! Set up your rates" : "Your business"}</h1>
       <p className="note" style={{ fontSize: 16 }}>
         {welcome
-          ? "These go on every quote and tell the AI how to price. You can change them any time."
-          : "Shown on every quote, and used by the AI to price labour and materials."}
+          ? "These go on every quote. Change them any time."
+          : "These go on every quote."}
       </p>
       <SettingsForm
         welcome={!!welcome}

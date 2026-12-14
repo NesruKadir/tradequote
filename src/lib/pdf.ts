@@ -33,9 +33,11 @@ export async function quotePdf(q: PdfQuote): Promise<Blob> {
     }
   };
 
-  doc.setFillColor(79, 179, 232);
+  doc.setFillColor(10, 19, 34);
   doc.rect(0, 0, W, 96, "F");
-  doc.setTextColor(16, 34, 58);
+  doc.setFillColor(255, 122, 26);
+  doc.rect(0, 96, W, 4, "F");
+  doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(22);
   doc.text(q.bizName || "", M, 50);

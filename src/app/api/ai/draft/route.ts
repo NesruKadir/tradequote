@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!body.success) return bad(body.error.issues[0].message);
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error("ANTHROPIC_API_KEY is not set; AI drafting is off");
-    return bad("AI drafting isn't switched on yet. Fill the lines in by hand for now.", 503);
+    return bad("AI isn't switched on yet. Fill the lines in yourself for now.", 503);
   }
   try {
     await chargeAi(user);
@@ -35,6 +35,6 @@ export async function POST(req: Request) {
       return bad("AI drafting is not configured yet.", 503);
     }
     console.error("draft failed", e);
-    return bad("Couldn't draft this one. Add a little more detail, or fill the lines in by hand.", 502);
+    return bad("Couldn't price that one. Add a bit more detail or fill it in yourself.", 502);
   }
 }
