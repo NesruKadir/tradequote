@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  createdAt        DateTime  @default(now())
+  trialEndsAt      DateTime
+
+  // Billing (kept in sync by the Stripe webhook)
+  stripeCustomerId String?   @unique
+  subscriptionId   String?
+  subStatus        String?   // active | trialing | past_due | canceled | ...
+  cancelAtPeriodEnd Boolean  @default(false)
+  currentPeriodEnd DateTime?
+
+  // Business profile shown on quotes
+  bizName          String    @default("")
+  bizContact       String    @default("")
+  laborRate        Float     @default(85)
+  markupPct        Float     @default(20)
+  taxPct           Float     @default(0)
+  currency         String    @default("$")
+  terms            String    @default("50% deposit to book, balance on completion. Price covers the work described; anything extra is quoted before we start.")
+  followDays       Int       @default(3)
+  validDays        Int       @default(30)
+
+  // Simple daily AI usage cap
+  aiDay            String    @default("")
+  aiCount          Int       @default(0)
+
+  sessions         Session[]
+  quotes           Quote[]
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Quote {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number          Int
+  customerName    String    @default("")
+  customerContact String    @default("")
+  address         String    @default("")
+  description     String    @default("")
+  scope           String    @default("")
+  notes           String    @default("")
+  items           Json      @default("[]") // [{desc, type, qty, price}]
+  taxPct          Float     @default(0)
+  currency        String    @default("$")
+  status          String    @default("draft") // draft | sent | won | lost
+  sentAt          DateTime?
+  lastFollowAt    DateTime?
+  followups       Int       @default(0)
+  closedAt        DateTime?
+  publicToken     String    @unique
+  viewedAt        DateTime?
+  acceptedAt      DateTime?
+  acceptedName    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, number])
+  @@index([userId, status])
+}
